@@ -139,4 +139,9 @@ public class VariationsPanel extends VariationDeletingPanel {
 		label.repaint();
 		label.getParent().revalidate();
 	}
+	
+	public void replaceVariation(NamedVariation oldVari, NamedVariation newVari) {
+		variationWeights.replaceKey(oldVari, newVari);
+		variationComponents.put(newVari, variationComponents.remove(oldVari));
+	}
 }

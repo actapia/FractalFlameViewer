@@ -46,6 +46,11 @@ public class FunctionDetailsPanel extends JPanel implements ChangeListener, Func
 		this.getParent().revalidate();
 	}
 	
+	public void replaceVariation(NamedVariation oldVariation, NamedVariation newVariation) {
+		function.replaceVariation(oldVariation, newVariation);
+		variationWeightControls.put(newVariation, variationWeightControls.remove(oldVariation));
+	}
+	
 	public void refreshVariationName(NamedVariation variation) {
 		LabeledSpinner labeledSpinner = variationWeightControls.get(variation);
 		labeledSpinner.getLabel().setText(variation.getName() + ":");

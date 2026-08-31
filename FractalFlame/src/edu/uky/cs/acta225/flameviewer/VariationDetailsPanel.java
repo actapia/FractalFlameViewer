@@ -47,6 +47,7 @@ public class VariationDetailsPanel extends VariationDeletingPanel implements Act
 	private JTextField nameField;
 	private VariationControlPanel specialPanel;
 	private JComboBox<Object> typeComboBox;
+	private boolean newVariation;
 	
 	private static Map.Entry<String, Supplier<NamedVariation>> variationEntry(Supplier<NamedVariation> supp) {
 		return Map.entry(supp.get().getVariationTypeName(), supp);
@@ -62,7 +63,7 @@ public class VariationDetailsPanel extends VariationDeletingPanel implements Act
 			variationEntry(SwirlVariation::new)
 	);
 	
-	public VariationDetailsPanel(NamedVariation vari) {
+	public VariationDetailsPanel(NamedVariation vari, boolean newVari) {
 		super();
 		final int GENERAL_PANEL_WIDTH = 170;
 		final int GENERAL_PANEL_HEIGHT = 100;
@@ -128,6 +129,19 @@ public class VariationDetailsPanel extends VariationDeletingPanel implements Act
 		nameChangeRequestListeners = new ArrayList<VariationNameChangeRequestListener>();
 		variationChangeListeners = new ArrayList<VariationChangeListener>();
 		variationReplacementListeners = new ArrayList<VariationReplacementListener>();
+		newVariation = newVari;
+	}
+	
+	public VariationDetailsPanel(NamedVariation vari) {
+		this(vari, false);
+	}
+	
+	public boolean isNew() {
+		return newVariation;
+	}
+	
+	public void makeOld() {
+		newVariation =  false;
 	}
 	
 	private void makeSpecialPanel() {
@@ -188,6 +202,7 @@ public class VariationDetailsPanel extends VariationDeletingPanel implements Act
 		else if ((e.getSource() == typeComboBox) && !typeComboBox.getSelectedItem().equals(variation.getVariationTypeName())) {
 			System.out.println("type change");
 			NamedVariation newVariation = variationCreators.get(typeComboBox.getSelectedItem()).get();
+			newVariation.setName(variation.getName());
 			NamedVariation oldVariation = variation;
 			variation = newVariation;
 			deleteSpecialPanel();
@@ -231,5 +246,13 @@ public class VariationDetailsPanel extends VariationDeletingPanel implements Act
 	@Override
 	public void variationChanged(VariationChangeEvent event) {
 		sendVariationChangeEvent(event);
+	}
+	
+	public String getNameText() {
+		return this.nameField.getText();
+	}
+	
+	public void setNameText(String text) {
+		nameField.setText(text);
 	}
 }

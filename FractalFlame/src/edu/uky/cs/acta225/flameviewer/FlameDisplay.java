@@ -680,8 +680,8 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 		return variationIDPools.get(variationType);
 	}
 
-	public NamedVariation newVariation(NamedVariation variation, Double weight) {
-		VariationDetailsPanel vp = new VariationDetailsPanel(variation);
+	public NamedVariation newVariation(NamedVariation variation, Double weight, boolean markNew) {
+		VariationDetailsPanel vp = new VariationDetailsPanel(variation, markNew);
 		this.variationDetailCards.add(vp, variation.getName());
 		this.variationDetailCardPanels.put(variation.getName(), vp);
 		this.variationDetailsComboBox.insertItemAt(variation.getName(), variationDetailsComboBox.getItemCount() - 1);
@@ -696,10 +696,14 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 		return variation;
 	}
 	
+	public NamedVariation newVariation(NamedVariation variation, Double weight) {
+		return newVariation(variation, weight, false);
+	}
+	
 	public NamedVariation newVariation() {
 		NamedVariation variation = VariationDetailsPanel.variationCreators.values().iterator().next().get();
 		variation.setName(String.format("%s %d", variation.getVariationTypeName(), this.getVariationIDPool(variation.getVariationTypeName()).getNextID()));
-		return newVariation(variation, 1.0);
+		return newVariation(variation, 1.0, true);
 	}
 	
 	public void addVariationToFunctions(NamedVariation variation, Double defaultWeight) {
@@ -952,12 +956,25 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 	@Override
 	public void variationReplaced(VariationReplacedEvent event) {
 		System.out.println("Received variation change.");
+//		System.out.println(event.getSource());
+		VariationDetailsPanel dp = (VariationDetailsPanel)event.getSource();
 		NamedVariation oldVariation = event.getVariation();
 		NamedVariation newVariation = event.getNewVariation();
-		this.currentVariationDefaultWeights.replaceKey(oldVariation, newVariation);
-		for (IteratedFunction function: this.currentFunctionProbabilities.keySet()) {
-			function.replaceVariation(oldVariation, newVariation);
+//		this.currentVariationDefaultWeights.replaceKey(oldVariation, newVariation);
+		variationsPanel.replaceVariation(oldVariation, newVariation);
+		for (FunctionDetailsPanel panel: this.functionDetailCardPanels.values()) {
+			panel.replaceVariation(oldVariation, newVariation);
+		}
+//		for (IteratedFunction function: this.currentFunctionProbabilities.keySet()) {
+//			function.replaceVariation(oldVariation, newVariation);
+//		}
+		if (dp.isNew()) {
+			this.releaseVariationIDFromName(dp.getNameText());
+			String newName = String.format("%s %d", event.getNewVariation().getVariationTypeName(), this.getVariationIDPool(event.getNewVariation().getVariationTypeName()).getNextID());
+			dp.setNameText(newName);
+			this.variationNameChangeRequested(new VariationNameChangeRequestedEvent(this, event, event.getNewVariation(), newName));
 		}
 		updateImage();
+		
 	}
 }
