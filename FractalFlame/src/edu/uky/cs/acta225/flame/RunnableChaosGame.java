@@ -2,7 +2,9 @@ package edu.uky.cs.acta225.flame;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
+import edu.uky.cs.acta225.flame.variation.LinearVariation;
 import edu.uky.cs.acta225.imageutils.ImageUtilities;
 
 public class RunnableChaosGame extends ProgressProcess implements Runnable, ProgressListener {
@@ -15,6 +17,7 @@ public class RunnableChaosGame extends ProgressProcess implements Runnable, Prog
 	private Distribution<IteratedFunction> functionProbabilities;
 	private ArrayList<RenderListener> renderListeners;
 	private ChaosThread[] cThreads;
+	private int threadCount;
 	
 	public static Distribution<IteratedFunction> deepCloneDistribution(Distribution<IteratedFunction> probs) {
 		Distribution<IteratedFunction> newProbs = new Distribution<IteratedFunction>();
@@ -24,7 +27,7 @@ public class RunnableChaosGame extends ProgressProcess implements Runnable, Prog
 		return newProbs;
 	}
 	
-	public RunnableChaosGame(Distribution<IteratedFunction> probabilities, int width, int height, int iter, double zoom, double g, int x, int y, int ssLevel) {
+	public RunnableChaosGame(Distribution<IteratedFunction> probabilities, int width, int height, int iter, double zoom, double g, int x, int y, int ssLevel, int threads) {
 		super();
 //		displayer = disp;
 //		progressBar = prog;
@@ -38,6 +41,7 @@ public class RunnableChaosGame extends ProgressProcess implements Runnable, Prog
 		ended = false;
 		functionProbabilities = probabilities;
 		renderListeners = new ArrayList<RenderListener>();
+		threadCount = threads;
 	}
 	
 	public BufferedImage getImage() {
@@ -110,6 +114,19 @@ public class RunnableChaosGame extends ProgressProcess implements Runnable, Prog
 		return ImageUtilities.combine(ImageUtilities.MAX_COLOR, average_r, average_g, average_b);
 	}
 	
+	private Distribution<IteratedFunction> cloneFunctionProbs() {
+		Distribution<IteratedFunction> newDist = new Distribution<IteratedFunction>();
+		for (IteratedFunction function: functionProbabilities.keySet()) {
+			newDist.put(function.deepClone(), functionProbabilities.get(function).intValue());
+		}
+		return newDist;
+//		var fun = new IteratedFunction("hey");
+//		fun.addVariation(new LinearVariation(), 1.0);
+//		newDist.put(fun, 1);
+//		return newDist;
+	}
+//	
+//	private Distribution<IteratedFunction>
 
 
 	private synchronized void chaosGame() {
@@ -119,8 +136,8 @@ public class RunnableChaosGame extends ProgressProcess implements Runnable, Prog
 		int histogramWidth = img.getWidth()*supersampleLevel;
 		int[][] densityHistogram = new int[histogramHeight][histogramWidth];
 		int[][] colorHistogram = new int[histogramHeight][histogramWidth];
-		double lastX = (int)(Math.random()*histogramWidth);
-		double lastY = (int)(Math.random()*histogramHeight);
+		double lastX = (int)(ThreadLocalRandom.current().nextDouble()*histogramWidth);
+		double lastY = (int)(ThreadLocalRandom.current().nextDouble()*histogramHeight);
 //		System.out.println("starting with lastX "+lastX);
 		double inverse_gamma = 1/gamma;
 		progress(0, iterations, "Iterating...");
@@ -128,13 +145,15 @@ public class RunnableChaosGame extends ProgressProcess implements Runnable, Prog
 //		progressBar.setMaximum(iterations);
 //		progressBar.setString("Iterating...");
 		int currentColor = ImageUtilities.combine(ImageUtilities.MAX_COLOR,(int)(Math.random()*ImageUtilities.MAX_COLOR),(int)(Math.random()*ImageUtilities.MAX_COLOR),(int)(Math.random()*ImageUtilities.MAX_COLOR));;
-		int cores = 1; //Runtime.getRuntime().availableProcessors();
+		int cores = threadCount; //Runtime.getRuntime().availableProcessors();
 		cThreads = new ChaosThread[cores];
+		System.out.println("Running with "+ cores + " cores.");
 		int threadIters = iterations/cores;
+		System.out.println(threadIters + " iterations per core.");
 		for (int i=0;i<cores-1;i++) {
-			cThreads[i] = new ChaosThread(histogramHeight,histogramWidth,gamma,threadIters,functionProbabilities,zoomFactor,xOffset,yOffset,supersampleLevel);
+			cThreads[i] = new ChaosThread(histogramHeight,histogramWidth,gamma,threadIters,cloneFunctionProbs(),zoomFactor,xOffset,yOffset,supersampleLevel);
 		}
-		cThreads[cores-1] = new ChaosThread(histogramHeight,histogramWidth,gamma,threadIters+(iterations-((iterations/cores)*cores)),functionProbabilities,zoomFactor,xOffset,yOffset,supersampleLevel);
+		cThreads[cores-1] = new ChaosThread(histogramHeight,histogramWidth,gamma,threadIters+(iterations-((iterations/cores)*cores)),cloneFunctionProbs(),zoomFactor,xOffset,yOffset,supersampleLevel);
 		cThreads[cores-1].addProgressListener(this);
 		for (int i=0;i<cores;i++) {
 			try {

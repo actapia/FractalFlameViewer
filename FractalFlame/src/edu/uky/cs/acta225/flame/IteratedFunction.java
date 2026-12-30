@@ -68,7 +68,7 @@ public class IteratedFunction implements Renamable {
 	public IteratedFunction deepClone() {
 		MyLinkedHashMap<NamedVariation, Double> weights = new MyLinkedHashMap<NamedVariation, Double>();
 		for (var entry: variationWeights.entrySet()) {
-			weights.put(entry.getKey().cloneVariation(), entry.getValue());
+			weights.put(entry.getKey().cloneVariation(), entry.getValue().doubleValue());
 		}
 		return new IteratedFunction(parameters.clone(), color, weights, name);
 	}

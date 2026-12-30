@@ -1,6 +1,7 @@
 package edu.uky.cs.acta225.flame;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 import javax.swing.JProgressBar;
 
@@ -56,8 +57,8 @@ public class ChaosThread extends ProgressProcess implements Runnable {
 	
 	private synchronized void chaosGame() {	
 		//Rows are y and columns are x in the histograms.
-		double lastX = (int)(Math.random()*densityHistogram[0].length);
-		double lastY = (int)(Math.random()*densityHistogram.length);
+		double lastX = (int)(ThreadLocalRandom.current().nextDouble()*densityHistogram[0].length);
+		double lastY = (int)(ThreadLocalRandom.current().nextDouble()*densityHistogram.length);
 		double inverse_gamma = 1/gamma;
 		int currentColor = ImageUtilities.combine(ImageUtilities.MAX_COLOR,(int)(Math.random()*ImageUtilities.MAX_COLOR),(int)(Math.random()*ImageUtilities.MAX_COLOR),(int)(Math.random()*ImageUtilities.MAX_COLOR));;
 		progress(0, iterations, "Iterating...");

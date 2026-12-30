@@ -94,7 +94,7 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 	private ImagePanel fractalImagePanel;
 	private JSpinner xSpinner,ySpinner,zoomSpinner; //These are the position spinners.
 	private JSpinner heightSpinner, widthSpinner; //These are the size spinners;
-	private JSpinner gammaSpinner, supersampleSpinner, samplesSpinner; //These are the display spinners.
+	private JSpinner gammaSpinner, supersampleSpinner, samplesSpinner, threadsSpinner; //These are the display spinners.
 	private JButton centerButton, zeroButton;
 	private JButton newFractalButton;
 	private JProgressBar imageProgress;
@@ -153,7 +153,8 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 			((Double)gammaSpinner.getValue()).doubleValue(),
 			((Integer)xSpinner.getValue()).intValue(),
 			((Integer)ySpinner.getValue()).intValue(),
-			((Integer)supersampleSpinner.getValue()).intValue());
+			((Integer)supersampleSpinner.getValue()).intValue(),
+			((Integer)threadsSpinner.getValue()).intValue());
 		lastChaosGame = cg;	
 		cg.addProgressListener(this);
 		cg.addRenderListener(this);
@@ -294,12 +295,16 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 		JPanel gammaPanel = new JPanel();
 		JPanel supersamplePanel = new JPanel();
 		JPanel samplesPanel = new JPanel();
+		JPanel threadsPanel = new JPanel();
+		JLabel threadsLabel = new JLabel("Threads:");
 		SpinnerNumberModel gammaModel = new SpinnerNumberModel(INITIAL_GAMMA,1,Double.MAX_VALUE,GAMMA_STEP);
 		SpinnerNumberModel supersampleModel = new SpinnerNumberModel(INITIAL_SUPERSAMPLE_LEVELS,1,Integer.MAX_VALUE,1);
 		SpinnerNumberModel samplesModel = new SpinnerNumberModel(INITIAL_ITERATIONS,1,Integer.MAX_VALUE,1);
+		SpinnerNumberModel threadsModel = new SpinnerNumberModel(1, 1, 128, 1);
 		gammaSpinner = new JSpinner(gammaModel);
 		supersampleSpinner = new JSpinner(supersampleModel);
 		samplesSpinner = new JSpinner(samplesModel);
+		threadsSpinner = new JSpinner(threadsModel);
 		//Create the components for the function panel.
 		JPanel functionPanel = new JPanel();
 		variationsPanel = new VariationsPanel(currentVariationDefaultWeights);
@@ -313,21 +318,6 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 		JSplitPane imageOptionsSplitter = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,fractalScroller,rightSide);
 		//Create the components for the animation panel.
 //		JPanel animationPanel = new JPanel();
-		JPanel animateConstantsPanel = new JPanel();
-		JPanel animateVariationWeightsPanel = new JPanel();
-		JPanel animateFunctionProbabilitiesPanel = new JPanel();
-		JPanel animateFlameColorsPanel = new JPanel();
-		JPanel framesPanel = new JPanel();
-		JPanel directoryPanel = new JPanel();
-		JPanel multiPanel = new JPanel();
-		JPanel animateCancelPanel = new JPanel();
-		JLabel animateConstantsLabel = new JLabel("Function constants:");
-		JLabel animateVariationWeightsLabel = new JLabel("Variation weights:");
-		JLabel animateFunctionProbabilitiesLabel = new JLabel("Function Probabilities:");
-		JLabel animateFlameColorLabel = new JLabel("Flame colors:");
-		JLabel framesLabel = new JLabel("Frames:");
-		JLabel outputLabel = new JLabel("Output directory:");
-		JLabel multiLabel = new JLabel("New animation when finished:");
 		//Set options for components.
 		//Set options for spinners.
 		final int SPINNER_HEIGHT = 20;
@@ -341,6 +331,7 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 		gammaPanel.setPreferredSize(spinnerDimensions);
 		supersamplePanel.setPreferredSize(spinnerDimensions);
 		samplesPanel.setPreferredSize(spinnerDimensions);
+		threadsPanel.setPreferredSize(spinnerDimensions);
 		positionButtonsPanel.setPreferredSize(spinnerDimensions);
 //		functionsPanel.setPreferredSize(spinnerDimensions);
 		final int OPTION_HEIGHT = 20;
@@ -353,7 +344,6 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 //		final int OUTPUT_FIELD_HEIGHT = 20;
 //		final int OUTPUT_FIELD_WIDTH = 175;
 //		outputField.setPreferredSize(new Dimension(OUTPUT_FIELD_WIDTH,OUTPUT_FIELD_HEIGHT));
-		framesPanel.setPreferredSize(spinnerDimensions);
 		//Set options for the progress bar.
 		final int PROGRESS_BAR_HEIGHT = 25;
 		final int PROGRESS_BAR_WIDTH = 30;
@@ -379,15 +369,10 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 		gammaPanel.setLayout(new GridLayout(NUM_ROWS,NUM_COLUMNS));
 		supersamplePanel.setLayout(new GridLayout(NUM_ROWS,NUM_COLUMNS));
 		samplesPanel.setLayout(new GridLayout(NUM_ROWS,NUM_COLUMNS));
+		threadsPanel.setLayout(new GridLayout(NUM_ROWS, NUM_COLUMNS));
 		positionButtonsPanel.setLayout(new GridLayout(NUM_ROWS,NUM_COLUMNS));
 		positionButtonsPanel.setLayout(new GridLayout(NUM_ROWS,NUM_COLUMNS));
 //		functionsPanel.setLayout(new GridLayout(NUM_ROWS,NUM_COLUMNS));
-		animateConstantsPanel.setLayout(new GridLayout(NUM_ROWS,NUM_COLUMNS));
-		animateFunctionProbabilitiesPanel.setLayout(new GridLayout(NUM_ROWS,NUM_COLUMNS));
-		animateFlameColorsPanel.setLayout(new GridLayout(NUM_ROWS,NUM_COLUMNS));
-		animateVariationWeightsPanel.setLayout(new GridLayout(NUM_ROWS,NUM_COLUMNS));
-		framesPanel.setLayout(new GridLayout(NUM_ROWS,NUM_COLUMNS));
-		multiPanel.setLayout(new GridLayout(NUM_ROWS,NUM_COLUMNS));
 		positionPanel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createTitledBorder("Position"),BorderFactory.createEmptyBorder(10,10,10,10)));
 		sizePanel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createTitledBorder("Size"),BorderFactory.createEmptyBorder(10,10,10,10)));
 		displayPanel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createTitledBorder("Display"),BorderFactory.createEmptyBorder(10,10,10,10)));
@@ -415,7 +400,8 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 		supersamplePanel.add(supersampleSpinner);
 		samplesPanel.add(samplesLabel);
 		samplesPanel.add(samplesSpinner);
-		multiPanel.add(multiLabel);
+		threadsPanel.add(threadsLabel);
+		threadsPanel.add(threadsSpinner);
 		positionPanel.add(xPositionPanel);
 		positionPanel.add(yPositionPanel);
 		positionPanel.add(zoomPanel);
@@ -425,6 +411,7 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 		displayPanel.add(gammaPanel);
 		displayPanel.add(supersamplePanel);
 		displayPanel.add(samplesPanel);
+		displayPanel.add(threadsPanel);
 		functionPanel.add(functionsComboBox);
 		functionPanel.add(functionCards);
 		optionsPanel.add(positionPanel);
@@ -458,6 +445,7 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 		heightSpinner.addChangeListener(this);
 		samplesSpinner.addChangeListener(this);
 		supersampleSpinner.addChangeListener(this);
+		threadsSpinner.addChangeListener(this);
 		gammaSpinner.addChangeListener(this);
 		centerButton.addActionListener(new PositionSetter() {
 			@Override

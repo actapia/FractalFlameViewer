@@ -3,6 +3,7 @@ package edu.uky.cs.acta225.flame;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.apache.commons.collections4.map.LinkedMap;
 
@@ -53,7 +54,7 @@ public class Distribution<T> {
 	}
 	
 	public T sample() {
-		double value = Math.random() * sum;
+		double value = ThreadLocalRandom.current().nextDouble() * sum;
 		double lastProbability = 0;
 		T selected = null;
 		var iter = probabilities.entrySet().iterator();

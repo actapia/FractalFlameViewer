@@ -7,6 +7,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.concurrent.ThreadLocalRandom;
 
 import javax.imageio.ImageIO;
 
@@ -129,7 +130,7 @@ public class RasterVariation extends ImageVariation {
 				int alpha = ImageUtilities.getAlphaComponent(image.getRGB(neighbor.getX(), neighbor.getY()));
 				neighborDist.put(neighbor, alpha);
 			}
-			if ((neighborDist.size() == 0) || Math.random() > prob) {
+			if ((neighborDist.size() == 0) || ThreadLocalRandom.current().nextDouble() > prob) {
 				flag = false;
 			}
 			else {
@@ -168,7 +169,7 @@ public class RasterVariation extends ImageVariation {
 			loc = locDistr.sample();
 		}
 		else {
-			if (Math.random() < getLocality()) {
+			if (ThreadLocalRandom.current().nextDouble() < getLocality()) {
 				loc = selectNeighbor(last, getNeighborhood());
 			}
 			else {

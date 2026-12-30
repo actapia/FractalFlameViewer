@@ -55,7 +55,7 @@ public class LissajousVariation extends ParameterizedVariation {
 
 	@Override
 	public Point calculate(double x, double y) {
-		double theta = last + 2*Math.random()*getMovement() - getMovement();
+		double theta = last + getMovement();
 		Point point2 = new Point(getRadius()*Math.cos(getA()*theta), getRadius()*Math.sin(getB()*theta));
 		last = theta;
 		return new Point(getPull()*point2.getX() + (1-getPull())*x, getPull()*point2.getY() + (1-getPull())*y);
