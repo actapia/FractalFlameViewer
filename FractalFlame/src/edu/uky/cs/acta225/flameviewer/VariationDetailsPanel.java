@@ -23,8 +23,12 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
+import edu.uky.cs.acta225.flame.variation.LissajousVariation;
 import edu.uky.cs.acta225.flame.variation.EyefishVariation;
+import edu.uky.cs.acta225.flame.variation.FlowerVariation;
 import edu.uky.cs.acta225.flame.variation.HorseshoeVariation;
+import edu.uky.cs.acta225.flame.variation.RasterVariation;
+import edu.uky.cs.acta225.flame.variation.SVGVariation;
 import edu.uky.cs.acta225.flame.variation.LinearVariation;
 import edu.uky.cs.acta225.flame.variation.NamedVariation;
 import edu.uky.cs.acta225.flame.variation.PopcornVariation;
@@ -60,7 +64,10 @@ public class VariationDetailsPanel extends VariationDeletingPanel implements Act
 			variationEntry(PopcornVariation::new),
 			variationEntry(SinusoidalVariation::new),
 			variationEntry(SphericalVariation::new),
-			variationEntry(SwirlVariation::new)
+			variationEntry(SwirlVariation::new),
+			variationEntry(RasterVariation::new),
+			variationEntry(FlowerVariation::new),
+			variationEntry(SVGVariation::new)
 	);
 	
 	public VariationDetailsPanel(NamedVariation vari, boolean newVari) {

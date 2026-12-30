@@ -14,7 +14,7 @@ public class ImageUtilities {
 	public final static int MAX_COLOR = 255;
 	
 	public static int getAlphaComponent(int color) { 
-		 return (color & (0xFF000000))>>24;
+		 return (color & (0xFF000000))>>>24;
 	}
 	public static int getRedComponent(int color) {
 		return (color & (0x00FF0000))>>16;

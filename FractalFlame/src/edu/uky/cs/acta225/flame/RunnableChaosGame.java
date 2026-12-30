@@ -14,6 +14,7 @@ public class RunnableChaosGame extends ProgressProcess implements Runnable, Prog
 	private boolean ended;
 	private Distribution<IteratedFunction> functionProbabilities;
 	private ArrayList<RenderListener> renderListeners;
+	private ChaosThread[] cThreads;
 	
 	public static Distribution<IteratedFunction> deepCloneDistribution(Distribution<IteratedFunction> probs) {
 		Distribution<IteratedFunction> newProbs = new Distribution<IteratedFunction>();
@@ -57,6 +58,13 @@ public class RunnableChaosGame extends ProgressProcess implements Runnable, Prog
 	
 	public void end() {
 		ended = true;
+		if (cThreads != null) {
+			for (ChaosThread thread: cThreads) {
+				if (thread != null) {
+					thread.end();
+				}
+			}
+		}
 	}
 	
 	public static int blendColors(int[] colors) {
@@ -120,8 +128,8 @@ public class RunnableChaosGame extends ProgressProcess implements Runnable, Prog
 //		progressBar.setMaximum(iterations);
 //		progressBar.setString("Iterating...");
 		int currentColor = ImageUtilities.combine(ImageUtilities.MAX_COLOR,(int)(Math.random()*ImageUtilities.MAX_COLOR),(int)(Math.random()*ImageUtilities.MAX_COLOR),(int)(Math.random()*ImageUtilities.MAX_COLOR));;
-		int cores = Runtime.getRuntime().availableProcessors();
-		ChaosThread[] cThreads = new ChaosThread[cores];
+		int cores = 1; //Runtime.getRuntime().availableProcessors();
+		cThreads = new ChaosThread[cores];
 		int threadIters = iterations/cores;
 		for (int i=0;i<cores-1;i++) {
 			cThreads[i] = new ChaosThread(histogramHeight,histogramWidth,gamma,threadIters,functionProbabilities,zoomFactor,xOffset,yOffset,supersampleLevel);

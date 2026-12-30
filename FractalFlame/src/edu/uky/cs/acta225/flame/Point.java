@@ -20,6 +20,11 @@ public class Point {
 	public String toString() {
 		return x+", "+y;
 	}
+	public double distance(Point other) {
+		double dx = this.x - other.x;
+		double dy = this.y - other.y;
+		return Math.sqrt(dx * dx + dy * dy);
+	}
 	
 	
 }

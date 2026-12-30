@@ -149,9 +149,18 @@ public class IteratedFunction implements Renamable {
 		double sumX = 0;
 		double sumY = 0;
 		for (var entry: variationWeights.entrySet()) {
+			if (entry.getValue().equals(Double.valueOf(0))) {
+				continue;
+			}
 			Point variationResult = entry.getKey().calculate(getConstantA()*x+getConstantB()*y+getConstantC(), getConstantD()*x+getConstantE()*y+getConstantF());
-			sumY+=entry.getValue().doubleValue()*variationResult.getY();
-			sumX+=entry.getValue().doubleValue()*variationResult.getX();
+			if (variationResult != null) {
+				if (entry.getValue().equals(Double.valueOf(0))) {
+//					System.out.println(entry.getKey().toString() + " is zero.");
+					int dummy = 0;
+				}
+				sumY+=entry.getValue().doubleValue()*variationResult.getY();
+				sumX+=entry.getValue().doubleValue()*variationResult.getX();
+			}
 		}
 		Point result = new Point();
 		result.setLocation(sumX, sumY);

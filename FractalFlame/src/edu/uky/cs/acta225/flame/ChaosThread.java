@@ -74,6 +74,10 @@ public class ChaosThread extends ProgressProcess implements Runnable {
 				
 
 				resultingPoint = f.calculate(lastX, lastY);
+//				if (resultingPoint == null) {
+//					iterations++;
+//					continue;
+//				}
 
 				lastX = resultingPoint.getX();
 				

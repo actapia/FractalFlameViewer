@@ -30,6 +30,7 @@ public class VariationsPanel extends VariationDeletingPanel {
 	private JPanel weightsPanel;
 	GridBagLayout gbl;
 	private GridBagConstraints labelConstraints, middleConstraints, endConstraints, buttonConstraints;
+	private HashMap<NamedVariation, WeightChanger> changers;
 
 	private class WeightChanger implements ChangeListener {
 		private NamedVariation variation;
@@ -91,14 +92,16 @@ public class VariationsPanel extends VariationDeletingPanel {
 		gbl.setConstraints(deleteButton, endConstraints);
 		weightsPanel.add(deleteButton);
 		variationComponents.put(vari, new VariationComponents(variationLabel, spinner, detailsButton, deleteButton));
-		spinner.addChangeListener(new WeightChanger(vari));
+		var changer = new WeightChanger(vari);
+		spinner.addChangeListener(changer);
+		changers.put(vari, changer);
 		deleteButton.addActionListener(new FunctionDeleter(vari));
 	}
 	
 	public VariationsPanel(MyLinkedHashMap<NamedVariation, Double> varWeights) {
 		super();
 
-
+		changers = new HashMap<NamedVariation, WeightChanger>();
 		variationWeights = varWeights;
 		weightsPanel = new JPanel();
 		JScrollPane weightsScrollPane = new JScrollPane(weightsPanel);
@@ -142,6 +145,9 @@ public class VariationsPanel extends VariationDeletingPanel {
 	
 	public void replaceVariation(NamedVariation oldVari, NamedVariation newVari) {
 		variationWeights.replaceKey(oldVari, newVari);
-		variationComponents.put(newVari, variationComponents.remove(oldVari));
+		var oldComponent = variationComponents.remove(oldVari);
+		oldComponent.getSpinner().removeChangeListener(changers.get(oldVari));
+		variationComponents.put(newVari, oldComponent);
+		oldComponent.getSpinner().addChangeListener(new WeightChanger(newVari));
 	}
 }

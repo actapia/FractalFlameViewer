@@ -201,8 +201,8 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 		final int INITIAL_FRAME_HEIGHT = 600;
 		final int INITIAL_FUNCTION_DETAIL_WIDTH = 400;
 		final int INITIAL_FUNCTION_DETAIL_HEIGHT = 400;
-		final int INITIAL_VARIATION_DETAIL_WIDTH = 400;
-		final int INITIAL_VARIATION_DETAIL_HEIGHT = 400;
+		final int INITIAL_VARIATION_DETAIL_WIDTH = 450;
+		final int INITIAL_VARIATION_DETAIL_HEIGHT = 650;
 		final double INITIAL_GAMMA = 1;
 		final int INITIAL_SUPERSAMPLE_LEVELS = 1;
 		final int INITIAL_FUNCTIONS = 5;
@@ -490,7 +490,7 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 				//This lets the user save a file.
 				JFileChooser jfc = new JFileChooser(); //Make the dialog.
 				int result = jfc.showSaveDialog(FlameDisplay.this); //Bring it up; record the result.
-				if(result == JFileChooser.CANCEL_OPTION)
+				if (result == JFileChooser.CANCEL_OPTION)
 					return;
 				File f = jfc.getSelectedFile(); //This is the file that the user wants to overwrite or create.
 				try {
@@ -508,7 +508,7 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 				//This lets the user save a file.
 				JFileChooser jfc = new JFileChooser(); //Make the dialog.
 				int result = jfc.showSaveDialog(FlameDisplay.this); //Bring it up; record the result.
-				if(result == JFileChooser.CANCEL_OPTION)
+				if (result == JFileChooser.CANCEL_OPTION)
 					return;
 				File f = jfc.getSelectedFile();
 				Configurations configs = new Configurations();
@@ -583,6 +583,7 @@ public class FlameDisplay extends JFrame implements MouseWheelListener,ChangeLis
 	
 	private void updateImage() {
 		System.out.println("UPDATE IMAGE");
+		
 		if (currentFunctionProbabilities.size()>0)
 			chaosGame(fractalImagePanel.getImage(),((Integer)samplesSpinner.getValue()).intValue(),currentFunctionProbabilities);
 

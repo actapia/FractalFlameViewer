@@ -17,7 +17,7 @@ import edu.uky.cs.acta225.flame.variation.NamedVariation;
 import edu.uky.cs.acta225.flame.variation.ParameterizedVariation;
 
 public class ParameterizedVariationControlPanel extends VariationControlPanel {
-	private ParameterizedVariation variation;
+	protected ParameterizedVariation variation;
 
 	
 	private class ParameterChanger implements ChangeListener {
@@ -45,6 +45,7 @@ public class ParameterizedVariationControlPanel extends VariationControlPanel {
 //		GridBagConstraints labelConstraints = new GridBagConstraints();
 //		
 //		VariationFunctionControls.addGridBagSpinners(this, variation.getParameterNames(), );
+		JPanel controlsPanel = new JPanel();
 		ArrayList<SpinnerNumberModel> models = new ArrayList<SpinnerNumberModel>();
 		for (int i = 0; i < variation.getNumParameters(); i++) {
 			Number param = variation.getParameter(i);
@@ -57,12 +58,12 @@ public class ParameterizedVariationControlPanel extends VariationControlPanel {
 			
 		}
 		
-		ArrayList<LabeledSpinner> spinners = VariationFunctionControls.addGridBagSpinners(this, Arrays.asList(variation.getParameterNames()), models);
+		ArrayList<LabeledSpinner> spinners = VariationFunctionControls.addGridBagSpinners(controlsPanel, Arrays.asList(variation.getParameterNames()), models);
 		for (int i = 0; i < spinners.size(); i++) {
 			spinners.get(i).getSpinner().addChangeListener(new ParameterChanger(i));
 		}
-		this.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createTitledBorder("Parameters"),BorderFactory.createEmptyBorder(10,10,10,10)));
-		
+		controlsPanel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createTitledBorder("Parameters"),BorderFactory.createEmptyBorder(10,10,10,10)));
+		this.add(controlsPanel);
 	}
 
 	@Override

@@ -32,6 +32,7 @@ public class FunctionDetailsPanel extends JPanel implements ChangeListener, Func
 	private IteratedFunction function;
 	private ArrayList<LabeledSpinner> constantControls;
 	private HashMap<NamedVariation, LabeledSpinner> variationWeightControls;
+	private HashMap<NamedVariation, VariationWeightChanger> weightChangers;
 	private ArrayList<FunctionUpdateListener> functionUpdateListeners;
 	private FunctionPanel functionPanel;
 	private JPanel variationWeightsPanel;
@@ -39,16 +40,22 @@ public class FunctionDetailsPanel extends JPanel implements ChangeListener, Func
 	
 	public void deleteVariation(NamedVariation variation) {
 		function.removeVariation(variation);
-		LabeledSpinner labeledSpinner = variationWeightControls.get(variation);
+		LabeledSpinner labeledSpinner = variationWeightControls.remove(variation);
 		variationWeightsPanel.remove(labeledSpinner.getLabel());
 		variationWeightsPanel.remove(labeledSpinner.getSpinner());
+		weightChangers.remove(variation);
 		this.repaint();
 		this.getParent().revalidate();
 	}
 	
 	public void replaceVariation(NamedVariation oldVariation, NamedVariation newVariation) {
 		function.replaceVariation(oldVariation, newVariation);
-		variationWeightControls.put(newVariation, variationWeightControls.remove(oldVariation));
+		LabeledSpinner oldSpinner = variationWeightControls.remove(oldVariation);
+		variationWeightControls.put(newVariation, oldSpinner);
+		oldSpinner.getSpinner().removeChangeListener(weightChangers.remove(oldVariation));
+		var changer = new VariationWeightChanger(newVariation);
+		oldSpinner.getSpinner().addChangeListener(changer);
+		
 	}
 	
 	public void refreshVariationName(NamedVariation variation) {
@@ -65,7 +72,9 @@ public class FunctionDetailsPanel extends JPanel implements ChangeListener, Func
 		LabeledSpinner newSpinner = VariationFunctionControls.addGridBagSpinners(variationWeightsPanel, variatonWeightGridBagLayout, labels, VARIATION_MODEL).get(0);
 		var spinner = newSpinner.getSpinner();
 		spinner.setValue(weight);
-		spinner.addChangeListener(new VariationWeightChanger(variation));
+		var changer = new VariationWeightChanger(variation);
+		weightChangers.put(variation, changer);
+		spinner.addChangeListener(changer);
 		variationWeightControls.put(variation, newSpinner);
 		this.revalidate();
 	}
@@ -106,7 +115,7 @@ public class FunctionDetailsPanel extends JPanel implements ChangeListener, Func
 	
 	public FunctionDetailsPanel(JFrame parent, IteratedFunction fun, double weight, FunctionPanel fp) {
 		super();
-		
+		weightChangers = new HashMap<NamedVariation, VariationWeightChanger>();
 		function = fun;
 		JPanel constantsPanel = new JPanel();
 		ArrayList<String> constantLabels = new ArrayList<String>();
@@ -135,7 +144,9 @@ public class FunctionDetailsPanel extends JPanel implements ChangeListener, Func
 			JSpinner spinner = labeledSpinner.getSpinner();
 			var entry = entryIterator.next();
 			spinner.setValue(entry.getValue());
-			spinner.addChangeListener(new VariationWeightChanger(entry.getKey()));
+			var changer = new VariationWeightChanger(entry.getKey());
+			weightChangers.put(entry.getKey(), changer);
+			spinner.addChangeListener(changer);
 			variationWeightControls.put(entry.getKey(), labeledSpinner);
 		}
 		if (fp == null)

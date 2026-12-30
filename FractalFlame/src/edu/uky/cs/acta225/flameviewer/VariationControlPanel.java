@@ -3,6 +3,7 @@ package edu.uky.cs.acta225.flameviewer;
 import java.util.ArrayList;
 import java.util.EventObject;
 
+import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 
 import edu.uky.cs.acta225.flame.variation.NamedVariation;
@@ -15,6 +16,7 @@ public abstract class VariationControlPanel extends JPanel {
 	
 	public VariationControlPanel() {
 		changeListeners = new ArrayList<VariationChangeListener>();
+		this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 	}
 	
 	public void addVariationChangeListener(VariationChangeListener listener) {

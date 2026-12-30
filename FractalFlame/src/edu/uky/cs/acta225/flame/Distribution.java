@@ -8,7 +8,7 @@ import org.apache.commons.collections4.map.LinkedMap;
 
 public class Distribution<T> {
 	private LinkedMap<T, Integer> probabilities;
-	private int sum = 0;
+	private double sum = 0;
 	
 	public Distribution() {
 		probabilities = new LinkedMap<T, Integer>();
@@ -53,7 +53,6 @@ public class Distribution<T> {
 	}
 	
 	public T sample() {
-		int oldSum = sum;
 		double value = Math.random() * sum;
 		double lastProbability = 0;
 		T selected = null;
