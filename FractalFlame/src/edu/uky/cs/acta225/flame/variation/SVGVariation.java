@@ -51,10 +51,7 @@ public class SVGVariation extends ImageVariation {
 	private static int MOVEMENT = 2;
 	
 	private SVGDocument doc;
-//	private ArrayList<SVGElementProxy<?>> curveElements;
 	private double last;
-//	private BridgeContext ctx;
-//	private Map<String, SVGShapeElementBridge> bridges;
 	private Rectangle2D boundingBox;
 	private Shape outline;
 	private PathLength pl;
@@ -70,14 +67,20 @@ public class SVGVariation extends ImageVariation {
 		return values;
 	}
 
-	public SVGVariation(String n, SVGDocument document, double pl, double scale, double mov) {
-		super(n, makeParamArray(pl, scale, mov));
+	public SVGVariation(String n, SVGDocument document, double pul, double scale, double mov) {
+		super(n, makeParamArray(pul, scale, mov));
 		setImage(document);
 //		curveElements = new ArrayList<SVGElementProxy<?>>();
 //		bridges = Map.ofEntries(Map.entry("path", new SVGPathElementBridge()));
 	}
 	
-//	private SVGVariation(String n, SVGDocument document, Shape out)
+	private SVGVariation(String n, SVGDocument document, Shape out, Rectangle2D bbox, PathLength pathL, double pul, double scale, double mov) {
+		super(n, makeParamArray(pul, scale, mov));
+		doc = document;
+		outline = out;
+		pl = pathL;
+		boundingBox = bbox;
+	}
 	
 	public SVGVariation() {
 		super(NAME, makeParamArray(0.9, 1, 0.1));
@@ -86,26 +89,6 @@ public class SVGVariation extends ImageVariation {
 	public SVGDocument getDocument() {
 		return doc;
 	}
-	
-//	public void setCurveElements(Collection<SVGElementProxy<?>> elements) {
-//		curveElements.clear();
-//		curveElements.addAll(elements);
-//		float minX = Float.MAX_VALUE;
-//		float minY = Float.MAX_VALUE;
-//		float maxX = -Float.MAX_VALUE;
-//		float maxY = -Float.MAX_VALUE;
-//		for (SVGElementProxy<?> elem: curveElements) {
-//			if (bridges.containsKey(elem.getElement().getTagName())) {
-//				elem.prepareForGraphics(bridges.get(elem.getElement().getTagName()), ctx);
-//			}
-//			SVGRect bbox = elem.getBBox();
-//			minX = Math.min(bbox.getX(), minX);
-//			minY = Math.min(bbox.getY(), minY);
-//			maxX = Math.min(bbox.getX() + bbox.getWidth(), maxX);
-//			maxY = Math.min(bbox.getY() + bbox.getHeight(), maxY);
-//		}
-//		boundingBox = (minX, minY, maxX - minX, maxY - minY);
-//	}
 	
 	public void setImage(SVGDocument document) {
 		doc = document;
@@ -135,11 +118,11 @@ public class SVGVariation extends ImageVariation {
 		if (outline == null) {
 			return null;
 		}
-		
 		last = (last + getMovement())%pl.lengthOfPath();
 		Point2D point = pl.pointAtLength((float)last);
 		double divDim = Math.max(boundingBox.getWidth(), boundingBox.getHeight());
-		Point point2 = new Point((point.getX() - boundingBox.getX() - boundingBox.getWidth()/2)/divDim,  (point.getY() - boundingBox.getY() - boundingBox.getHeight()/2)/divDim);
+		Point point2 = new Point((point.getX() - boundingBox.getX() - boundingBox.getWidth()/2)/divDim, 
+				(point.getY() - boundingBox.getY() - boundingBox.getHeight()/2)/divDim);
 		Point point3 = new Point(getScale()*point2.getX(), getScale()*point2.getY());
 		var res = new Point(getPull()*point3.getX() + (1-getPull())*x, getPull()*point3.getY() + (1-getPull())*y);
 		return res;
@@ -166,7 +149,7 @@ public class SVGVariation extends ImageVariation {
 	public NamedVariation cloneVariation() {
 //		System.out.println("Clone!");
 //		System.out.println(doc);
-		return new SVGVariation(name, doc, getPull(), getScale(), getMovement());
+		return new SVGVariation(name, doc, outline, boundingBox, pl, getPull(), getScale(), getMovement());
 	}
 
 	@Override
